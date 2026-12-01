@@ -8,6 +8,10 @@ New here? Claude can look at your servers and build systems for you and explain 
 
 It is an MCP server. MCP (Model Context Protocol) is the way Claude Code and Claude Desktop call outside tools. Site with the tool browser: https://gerardrecinto.github.io/devops-mcp/
 
+<a href="https://glama.ai/mcp/servers/gerardrecinto/devops-mcp">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/gerardrecinto/devops-mcp/badge" alt="devops-mcp MCP server" />
+</a>
+
 ## Try it in 60 seconds
 
 You need Python 3.11 or later, [pipx](https://pipx.pypa.io) on your PATH, and [Claude Code](https://code.claude.com/docs/en/setup) installed to register the server.
