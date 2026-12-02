@@ -1,24 +1,30 @@
 # devops-mcp
 
-![CI](https://github.com/gerardrecinto/devops-mcp/actions/workflows/ci.yml/badge.svg) ![License](https://img.shields.io/badge/License-MIT-lightgrey)
+**[Site and tool browser](https://gerardrecinto.github.io/devops-mcp/)**
 
-devops-mcp lets Claude read from your Kubernetes, Jenkins, GitHub Actions, GitLab CI, AWS, Azure, GCP, ServiceNow, Slack and Teams, so on-call engineers can ask one question instead of checking six dashboards.
+![CI](https://github.com/gerardrecinto/devops-mcp/actions/workflows/ci.yml/badge.svg) ![License](https://img.shields.io/badge/License-MIT-lightgrey) [![Site](https://img.shields.io/badge/site-GitHub%20Pages-blue)](https://gerardrecinto.github.io/devops-mcp/)
 
-New here? Claude can look at your servers and build systems for you and explain what it finds, but it cannot change them.
+devops-mcp lets any AI assistant that speaks MCP read from your Kubernetes, Jenkins, GitHub Actions, GitLab CI, AWS, Azure, GCP, ServiceNow, Slack and Teams, so on-call engineers can ask one question instead of checking six dashboards.
 
-It is an MCP server. MCP (Model Context Protocol) is the way Claude Code and Claude Desktop call outside tools. Site with the tool browser: https://gerardrecinto.github.io/devops-mcp/
+New here? Your assistant can look at your servers and build systems and explain what it finds, but it cannot change them.
+
+It is an MCP server. MCP (Model Context Protocol) is the open standard AI clients use to call outside tools, so this works with Claude, Cursor, VS Code Copilot, Gemini CLI, OpenAI Codex CLI, Windsurf, Zed and anything else that supports MCP. No model vendor is required.
+
+<a href="https://glama.ai/mcp/servers/gerardrecinto/devops-mcp">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/gerardrecinto/devops-mcp/badge" alt="devops-mcp MCP server" />
+</a>
 
 ## Try it in 60 seconds
 
-You need Python 3.11 or later, [pipx](https://pipx.pypa.io) on your PATH, and [Claude Code](https://code.claude.com/docs/en/setup) installed to register the server.
+You need Python 3.11 or later, [pipx](https://pipx.pypa.io) on your PATH, and any MCP client.
 
 ```bash
 pipx install "git+https://github.com/gerardrecinto/devops-mcp.git"
-claude mcp add devops-mcp -- devops-mcp
+devops-mcp --print-config cursor
 devops-mcp --check
 ```
 
-`--check` prints which services have local configuration and what to do next. It does not make network requests or verify credentials. To test them from this machine, run `devops-mcp --check --live`: it makes one read-only call per configured service (GitHub, GitLab, Jenkins, ServiceNow, Slack, AWS and Kubernetes), says whether each answered, names the setting to fix when one does not, and exits 1 if any failed. It never posts to Slack or Teams and never prints a secret. Azure, GCP and Teams are not probed yet. Behind a proxy it honors `HTTPS_PROXY`, and `REQUESTS_CA_BUNDLE` for a corporate CA. Then ask Claude:
+`--print-config` prints the setup for your client and where to paste it. Pick one of `claude-code`, `claude-desktop`, `cursor`, `windsurf`, `vscode`, `gemini-cli`, `codex`, `zed` or `http`. `--check` prints which services have local configuration and what to do next. It does not make network requests or verify credentials. To test them from this machine, run `devops-mcp --check --live`: it makes one read-only call per configured service (GitHub, GitLab, Jenkins, ServiceNow, Slack, AWS and Kubernetes), says whether each answered, names the setting to fix when one does not, and exits 1 if any failed. It never posts to Slack or Teams and never prints a secret. Azure, GCP and Teams are not probed yet. Behind a proxy it honors `HTTPS_PROXY`, and `REQUESTS_CA_BUNDLE` for a corporate CA. Then ask your assistant:
 
 > Which pods are failing in my cluster?
 
@@ -33,7 +39,7 @@ Illustrative only. The pod names, incident number and times are made up to show 
 ```
 You: "The API deployment has been stuck for 20 minutes. What's going on?"
 
-Claude:
+Assistant:
   [k8s_get_deployment_status("api-server", "production")]
   desired: 3  ready: 1  updated: 3  strategy: RollingUpdate
 
@@ -46,7 +52,7 @@ Claude:
   [k8s_get_events("production", event_type="Warning")]
   OOMKilling  Pod/db-prod-0  "Memory limit exceeded"  count: 3
 
-  Claude: db-prod-0 was OOMKilled, so the API pods cannot reach the database.
+  Assistant: db-prod-0 was OOMKilled, so the API pods cannot reach the database.
 ```
 
 ## Connect more systems
@@ -65,12 +71,15 @@ To see the output shape before connecting anything, add the demo flag. Every res
 claude mcp add devops-mcp -e DEVOPS_MCP_DEMO=1 -- devops-mcp
 ```
 
+Other clients: set `DEVOPS_MCP_DEMO=1` in the `env` block of the config that `--print-config` shows.
+
 ## Tracing and SLO helpers (optional)
 
-Two small add-ons that the server does not turn on by itself.
+Three small add-ons that the server does not turn on by itself.
 
 - `devops_mcp.tracing`: OpenTelemetry spans around a tool call. Install with `pip install "mcp-devops[otel]"`, call `configure_tracing()`, then wrap a function with `@traced("tool_name")`. Spans record the tool name and argument names, never argument values. A sample collector config is in `docs/observability/otel-collector.yaml`.
 - `devops_mcp.slo`: multi-window burn-rate alerts (the 14.4x, 6x, 3x and 1x pattern from the Google SRE Workbook). Try it: `python -m devops_mcp.slo --slo 0.999 --window 1h=200/10000 --window 5m=20/1000`.
+- `devops_mcp.evals`: score a saved agent run against what a good run must do. Each scenario lists the tools that must be called in order, the tools that must never be called, a call budget, and whether a repeated identical call fails. No model call, no network, so it runs in CI. Try it: `python -m devops_mcp.evals examples/eval_scenarios.json examples/eval_traces.json`. The shipped example prints one PASS and one FAIL on purpose (the failing run repeats a log fetch) and exits 1.
 
 ## Tools
 
@@ -114,7 +123,7 @@ What to know:
 - It is read-only by default. Read-only means no tool applies, deletes, restarts or triggers anything.
 - The only writes are Slack and Teams messages, and they are refused unless you set `DEVOPS_MCP_ENABLE_WRITES=1`.
 - Tool calls are logged to `~/.devops-mcp/audit.log` when audit storage is available, with secret-like values redacted. Audit failures produce a warning and leave the server usable.
-- It reports what the APIs return. Claude's explanation of a root cause is a hypothesis to check, not a verdict.
+- It reports what the APIs return. The assistant's explanation of a root cause is a hypothesis to check, not a verdict.
 - It does not create or close ServiceNow records, run `kubectl apply`, or start builds.
 
 ## More detail
@@ -221,6 +230,21 @@ claude mcp add devops-mcp -- docker run -i --rm --env-file ~/.devops-mcp/.env \
 </details>
 
 <details>
+<summary>Other clients and HTTP</summary>
+
+Most clients start the server themselves over stdio. `devops-mcp --print-config <client>` prints the exact snippet.
+
+For a client or agent framework that connects over the network, run it as an HTTP server:
+
+```bash
+devops-mcp --transport streamable-http --port 8000
+```
+
+It listens on `127.0.0.1` and the endpoint is `http://127.0.0.1:8000/mcp`. `--transport sse` is also available for older clients. There is no authentication on this port. If you bind another address with `--host`, put a reverse proxy that checks credentials in front of it.
+
+</details>
+
+<details>
 <summary>Claude Desktop</summary>
 
 Add to `~/Library/Application Support/Claude/claude_desktop_config.json`, then restart:
@@ -262,7 +286,7 @@ A first draft of "wrap the Kubernetes API in an MCP tool" is easy. The parts tha
 
 ```
 +-----------------------------------------------------------------------+
-|                           Claude (LLM)                                |
+|                  AI assistant (any MCP client)                        |
 |   "Why is production down?" / "Which jobs are failing right now?"     |
 +-----------------------------------+-----------------------------------+
                                     |  MCP Protocol (stdio)
@@ -296,7 +320,7 @@ A service without credentials answers with a "not configured" error instead of g
 <details>
 <summary>Security</summary>
 
-Infrastructure tools are **read-only**. Claude can observe and explain, not modify. The Slack and Teams post tools are the only writes, and they are off until you set `DEVOPS_MCP_ENABLE_WRITES=1`.
+Infrastructure tools are **read-only**. The assistant can observe and explain, not modify. The Slack and Teams post tools are the only writes, and they are off until you set `DEVOPS_MCP_ENABLE_WRITES=1`.
 
 | Action | Available |
 |---|---|
@@ -339,6 +363,20 @@ pytest tests/ -v --cov=devops_mcp
 </details>
 
 For the commercial path and first-customer profile, see [docs/go-to-market.md](docs/go-to-market.md).
+
+## Verify a release
+
+Each release has `SHA256SUMS` and `SHA256SUMS.asc`, a PGP signature made with the release signing key in [`release-signing-key.asc`](release-signing-key.asc). Key fingerprint: `2E2B 3624 9A63 F824 1934  B6CF 0162 AE8B BEF8 D486`.
+
+```bash
+gh release download "$(gh release view --repo gerardrecinto/devops-mcp --json tagName -q .tagName)" --repo gerardrecinto/devops-mcp
+curl -sO https://raw.githubusercontent.com/gerardrecinto/devops-mcp/main/release-signing-key.asc
+gpg --import release-signing-key.asc
+gpg --verify SHA256SUMS.asc SHA256SUMS
+shasum -a 256 -c SHA256SUMS
+```
+
+`gpg --verify` should say `Good signature` and show the fingerprint above. A good signature proves the checksums file was signed by whoever holds that key, so compare the fingerprint with the one in other places you trust before relying on it. Then `shasum -a 256 -c` checks that your downloaded files match. Releases before the one that added `SHA256SUMS.asc` were signed after the fact, from checksums that matched the published files.
 
 ## License
 

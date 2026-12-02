@@ -5,11 +5,11 @@ build-backend = "hatchling.build"
 [project]
 name = "mcp-devops"
 version = "1.4.0"
-description = "MCP server that gives Claude live access to your DevOps stack"
+description = "MCP server that gives any AI assistant read-only access to your DevOps stack"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-keywords = ["mcp", "devops", "kubernetes", "jenkins", "aws", "azure", "gcp", "servicenow", "slack", "teams", "llm", "claude", "sre", "platform-engineering"]
+keywords = ["mcp", "devops", "kubernetes", "jenkins", "aws", "azure", "gcp", "servicenow", "slack", "teams", "llm", "ai-agents", "claude", "cursor", "gemini", "openai", "sre", "platform-engineering"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

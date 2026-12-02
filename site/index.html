@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>devops-mcp: ask Claude about your live systems</title>
-<meta name="description" content="An MCP server that gives Claude read access to Kubernetes, Jenkins, GitHub Actions, AWS, Azure, GCP, ServiceNow, Slack and Teams, so on-call engineers can ask one question instead of checking six dashboards.">
+<title>devops-mcp: ask any AI assistant about your live systems</title>
+<meta name="description" content="An MCP server that gives any AI assistant read access to Kubernetes, Jenkins, GitHub Actions, AWS, Azure, GCP, ServiceNow, Slack and Teams, so on-call engineers can ask one question instead of checking six dashboards.">
 <link rel="canonical" href="https://gerardrecinto.github.io/devops-mcp/">
 <meta name="theme-color" content="#06b6d4">
-<meta property="og:title" content="devops-mcp: ask Claude about your live systems">
-<meta property="og:description" content="An MCP server that gives Claude read access to Kubernetes, Jenkins, GitHub Actions, AWS, Azure, GCP, ServiceNow, Slack and Teams. Read-only by default, every call audited.">
+<meta property="og:title" content="devops-mcp: ask any AI assistant about your live systems">
+<meta property="og:description" content="An MCP server that gives any AI assistant read access to Kubernetes, Jenkins, GitHub Actions, AWS, Azure, GCP, ServiceNow, Slack and Teams. Read-only by default, every call audited.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gerardrecinto.github.io/devops-mcp/">
 <meta property="og:site_name" content="devops-mcp">
 <meta property="og:image" content="https://gerardrecinto.github.io/devops-mcp/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="devops-mcp: ask Claude about your live systems">
+<meta property="og:image:alt" content="devops-mcp: ask any AI assistant about your live systems">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="devops-mcp: ask Claude about your live systems">
-<meta name="twitter:description" content="An MCP server that gives Claude read access to Kubernetes, Jenkins, GitHub Actions, AWS, Azure, GCP, ServiceNow, Slack and Teams.">
+<meta name="twitter:title" content="devops-mcp: ask any AI assistant about your live systems">
+<meta name="twitter:description" content="An MCP server that gives any AI assistant read access to Kubernetes, Jenkins, GitHub Actions, AWS, Azure, GCP, ServiceNow, Slack and Teams.">
 <meta name="twitter:image" content="https://gerardrecinto.github.io/devops-mcp/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2306b6d4'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <style>
@@ -134,6 +134,31 @@ pre.out{margin:0;min-height:120px;padding:14px 16px;font-size:12.5px;line-height
 @keyframes heroout{to{opacity:.55;transform:scale(.97) translateY(-12px)}}
 @media (prefers-reduced-motion:reduce){.js .rv,.js .rv.in{opacity:1;transform:none;transition:none}.hero .wrap{animation:none!important}.btn:hover,.chip:hover,.t:hover,.step:hover{transform:none}}
 </style>
+<style id="polish">/* polish:start */
+.pl-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.pl-bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.28;will-change:transform}
+.pl-bg i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:#10b981;animation:pl-a 26s ease-in-out infinite alternate}
+.pl-bg i:nth-child(2){width:40vmax;height:40vmax;right:-14vmax;top:8vmax;background:#06b6d4;animation:pl-b 32s ease-in-out infinite alternate}
+.pl-bg i:nth-child(3){width:36vmax;height:36vmax;left:22vw;bottom:-18vmax;background:#8b5cf6;animation:pl-c 38s ease-in-out infinite alternate}
+.pl-bg:after{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,rgba(127,127,127,.08) 1px,transparent 1px),linear-gradient(to bottom,rgba(127,127,127,.08) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 80%);mask-image:linear-gradient(180deg,#000,transparent 80%)}
+@keyframes pl-a{to{transform:translate(9vmax,7vmax) scale(1.15)}}
+@keyframes pl-b{to{transform:translate(-8vmax,10vmax) scale(.9)}}
+@keyframes pl-c{to{transform:translate(-10vmax,-6vmax) scale(1.1)}}
+.pl-bar{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#10b981,#06b6d4,#8b5cf6);z-index:99;pointer-events:none}
+html.pl .pl-hide{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+html.pl .pl-hide.pl-in{opacity:1;transform:none}
+html.pl h1{background:linear-gradient(100deg,#10b981,#06b6d4 45%,#8b5cf6);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:pl-sheen 9s ease-in-out infinite alternate}
+@keyframes pl-sheen{to{background-position:100% 0}}
+html.pl .pl-lift{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+html.pl .pl-lift:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(6,182,212,.18);border-color:#06b6d4}
+html.pl pre{position:relative}
+.pl-copy{position:absolute;top:8px;right:8px;font:12px system-ui,sans-serif;padding:3px 9px;border-radius:6px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.15);color:inherit;cursor:pointer;opacity:0;transition:opacity .2s}
+pre:hover .pl-copy,.pl-copy:focus{opacity:1}
+@media (hover:none){.pl-copy{opacity:1}}
+html.pl header,html.pl nav{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+@media (prefers-reduced-motion:reduce){.pl-bg i,html.pl h1{animation:none}html.pl .pl-hide{opacity:1;transform:none;transition:none}.pl-bar{display:none}}
+/* polish:end */
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -144,25 +169,25 @@ pre.out{margin:0;min-height:120px;padding:14px 16px;font-size:12.5px;line-height
 
 <main id="main">
 <header class="hero" id="top"><div class="wrap">
-  <h1>Ask Claude why production is down. Get answers from your <em>live systems</em>.</h1>
-  <p class="lede">devops-mcp lets Claude read your Kubernetes, Jenkins, AWS and other DevOps systems, so on-call engineers ask one question instead of checking six dashboards.</p>
+  <h1>Ask your AI assistant why production is down. Get answers from your <em>live systems</em>.</h1>
+  <p class="lede">devops-mcp lets any MCP-compatible AI assistant (Claude, Cursor, Copilot, Gemini, Codex and more) read your Kubernetes, Jenkins, AWS and other DevOps systems, so on-call engineers ask one question instead of checking six dashboards.</p>
   <div class="qs">
     <pre id="qs" tabindex="0" aria-label="Install commands">pipx install "git+https://github.com/gerardrecinto/devops-mcp.git"
-claude mcp add devops-mcp -- devops-mcp
+devops-mcp --print-config cursor
 devops-mcp --check</pre>
   </div>
   <div class="cta"><button class="btn primary" type="button" data-copy="qs">Copy install commands</button><a href="#tools">Browse the tools</a></div>
-  <p class="note">Needs Python 3.11 or later, <a href="https://pipx.pypa.io">pipx</a> on your PATH, and Claude Code to register the server. It installs from GitHub: the <code>devops-mcp</code> name on PyPI is a different project.</p>
-  <p class="pw">MCP is a standard plug that lets Claude use outside tools, and this one lets it look at your servers and build systems.</p>
+  <p class="note">Needs Python 3.11 or later, <a href="https://pipx.pypa.io">pipx</a> on your PATH, and any MCP client. Swap <code>cursor</code> for <code>claude-code</code>, <code>vscode</code>, <code>gemini-cli</code>, <code>codex</code>, <code>windsurf</code>, <code>zed</code> or <code>http</code>. It installs from GitHub: the <code>devops-mcp</code> name on PyPI is a different project.</p>
+  <p class="pw">MCP is an open standard plug that lets AI assistants use outside tools, and this one lets it look at your servers and build systems.</p>
   <p class="stats"><span><b id="n-tools">33</b> tools</span><span><b>9</b> services</span><span>Read-only by default</span></p>
 </div></header>
 
 <section id="try"><div class="wrap">
   <h2>Then ask a question</h2>
-  <p class="sub">With no setup it uses your current kubeconfig. Ask Claude "Which pods are failing in my cluster?" and it answers about your real cluster. <code>devops-mcp --check</code> shows which services have local configuration. It does not test API connectivity or credentials.</p>
+  <p class="sub">With no setup it uses your current kubeconfig. Ask your assistant "Which pods are failing in my cluster?" and it answers about your real cluster. <code>devops-mcp --check</code> shows which services have local configuration. It does not test API connectivity or credentials.</p>
   <pre class="out scroll" tabindex="0" aria-label="Illustrative example session">You: "The API deployment has been stuck for 20 minutes. What's going on?"
 
-Claude:
+Assistant:
   [k8s_get_failing_pods("production")]
   api-server-7d9f8b-xk2p9  CrashLoopBackOff  restarts: 14
 
@@ -179,7 +204,7 @@ Claude:
 <section id="tools"><div class="wrap">
   <h2>The tools</h2>
   <p class="sub">Built from the source code on every deploy. <span class="cnt" id="count" aria-live="polite"></span></p>
-  <p class="pw">Each card is one question Claude can ask a system for you, such as which builds are failing.</p>
+  <p class="pw">Each card is one question your assistant can ask a system for you, such as which builds are failing.</p>
   <div class="tools2"><label class="sr" for="q">Search tools</label><input id="q" type="search" placeholder="Search by name, service or question">
     <span class="tools" id="filters" role="group" aria-label="Filter by service"></span></div>
   <div class="grid" id="grid"><div class="status">Loading the tool list...</div></div>
@@ -188,9 +213,9 @@ Claude:
 
 <section id="connect"><div class="wrap">
   <h2>Connect your systems</h2>
-  <p class="sub">Put credentials for the services you use in <code>~/.devops-mcp/.env</code> (copy <code>.env.example</code> from the repo), then restart Claude. Services without credentials are skipped.</p>
+  <p class="sub">Put credentials for the services you use in <code>~/.devops-mcp/.env</code> (copy <code>.env.example</code> from the repo), then restart your client. Services without credentials are skipped.</p>
   <details class="fold"><summary>Build a starter .env</summary>
-    <p class="pw">This makes a text file of the logins Claude needs, with blanks for you to fill in.</p>
+    <p class="pw">This makes a text file of the logins the assistant needs, with blanks for you to fill in.</p>
     <div class="lab">
       <div class="card"><h3><span>Services</span></h3><div class="svc" id="svc" role="group" aria-label="Services"></div></div>
       <div class="card"><h3><span>~/.devops-mcp/.env</span><span class="tools"><button class="chip" type="button" data-copy="env">Copy</button></span></h3>
@@ -198,9 +223,12 @@ Claude:
     </div>
     <p class="note">Replace every placeholder and delete the lines for services you do not use. Nothing here is sent anywhere. Kubernetes needs no entry.</p>
   </details>
-  <details class="fold"><summary>Docker, extras, Claude Desktop and sample data</summary>
+  <details class="fold"><summary>Docker, HTTP, extras, Claude Desktop and sample data</summary>
     <p class="note">Azure, GCP and Slack need extra packages:</p>
     <div class="qs"><pre id="i2" tabindex="0" aria-label="pipx extras command">pipx install --force "mcp-devops[azure,gcp,slack] @ git+https://github.com/gerardrecinto/devops-mcp.git"</pre><button class="copy" type="button" data-copy="i2">Copy</button></div>
+    <p class="note">HTTP, for clients and agent frameworks that connect over the network. It listens on 127.0.0.1 with no authentication, so keep it local or put a proxy that checks credentials in front:</p>
+    <div class="qs"><pre id="i5" tabindex="0" aria-label="HTTP command">devops-mcp --transport streamable-http --port 8000
+# endpoint: http://127.0.0.1:8000/mcp</pre><button class="copy" type="button" data-copy="i5">Copy</button></div>
     <p class="note">Docker (the image includes every integration):</p>
     <div class="qs"><pre id="i3" tabindex="0" aria-label="Docker commands">docker pull ghcr.io/gerardrecinto/devops-mcp:latest
 claude mcp add devops-mcp -- docker run -i --rm --env-file ~/.devops-mcp/.env \
@@ -214,11 +242,11 @@ claude mcp add devops-mcp -- docker run -i --rm --env-file ~/.devops-mcp/.env \
 
 <section><div class="wrap">
   <h2>What it does and does not do</h2>
-  <p class="pw">Claude can look at your systems but not change them, apart from chat messages you switch on, and a private log records every look.</p>
+  <p class="pw">Your assistant can look at your systems but not change them, apart from chat messages you switch on, and a private log records every look.</p>
   <ul class="plain">
     <li><strong>Read-only by default.</strong> It cannot apply, delete, restart or trigger anything. The only writes are Slack and Teams messages, and they stay off unless you set <code>DEVOPS_MCP_ENABLE_WRITES=1</code>.</li>
     <li><strong>Every call is logged</strong> to <code>~/.devops-mcp/audit.log</code>, with secret-like values hidden.</li>
-    <li><strong>It reports what the APIs return.</strong> Claude's guess at a root cause is a hypothesis to check, not a verdict.</li>
+    <li><strong>It reports what the APIs return.</strong> The assistant's guess at a root cause is a hypothesis to check, not a verdict.</li>
     <li><strong>No live demo here.</strong> The tools need your credentials and systems, so this page shows the catalog.</li>
   </ul>
 </div></section>
@@ -290,6 +318,21 @@ claude mcp add devops-mcp -- docker run -i --rm --env-file ~/.devops-mcp/.env \
   }).catch(() => { $("grid").innerHTML = '<div class="status">The tool list did not load. The README has the full table.</div>'; });
   $("q").addEventListener("input", draw);
 })();
+</script>
+<script id="polish">/* polish:start */
+(function(){try{
+var d=document,h=d.documentElement;h.classList.add("pl");
+var bg=d.createElement("div");bg.className="pl-bg";bg.setAttribute("aria-hidden","true");bg.innerHTML="<i></i><i></i><i></i>";d.body.insertBefore(bg,d.body.firstChild);
+var bar=d.createElement("div");bar.className="pl-bar";bar.setAttribute("aria-hidden","true");d.body.appendChild(bar);
+var tick=false;function sp(){var m=h.scrollHeight-innerHeight;bar.style.transform="scaleX("+(m>0?Math.min(1,scrollY/m):0)+")";tick=false}
+addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(sp)}},{passive:true});sp();
+var sel="main h2,main h3,main p,main ul,main ol,main table,main pre,main details,section h2,section h3,section p,section ul,section pre,section table,.card,.step,.panel,.box,article,.tw,.stats>div";
+var els=[].slice.call(d.querySelectorAll(sel)).filter(function(e,i,a){return a.indexOf(e)===i&&!e.closest(".rv,.reveal,.pl-hide")&&!e.closest("nav,header,footer")});
+var io="IntersectionObserver" in window?new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("pl-in");io.unobserve(x.target)}})},{rootMargin:"0px 0px -6% 0px",threshold:.06}):null;
+els.forEach(function(e,i){e.classList.add("pl-hide");e.style.setProperty("--d",(i%4)*.06+"s");if(/card|step|panel|box/.test(e.className))e.classList.add("pl-lift");io?io.observe(e):e.classList.add("pl-in")});
+d.querySelectorAll("pre").forEach(function(p){if(p.querySelector(".pl-copy"))return;var b=d.createElement("button");b.type="button";b.className="pl-copy";b.textContent="Copy";b.addEventListener("click",function(){var t=p.innerText.replace(/Copy$/,"").trim();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent="Copied"},function(){b.textContent="Press Ctrl+C"});setTimeout(function(){b.textContent="Copy"},1600)});p.appendChild(b)});
+}catch(e){}})();
+/* polish:end */
 </script>
 </body>
 </html>
