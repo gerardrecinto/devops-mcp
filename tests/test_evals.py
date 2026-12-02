@@ -33,9 +33,10 @@ def test_other_calls_between_are_fine():
 
 
 def test_banned_tool_fails():
-    assert "called post, which is not allowed here" in score(
-        SCENARIO, [call("a"), call("b"), call("post")]
-    ).problems
+    assert (
+        "called post, which is not allowed here"
+        in score(SCENARIO, [call("a"), call("b"), call("post")]).problems
+    )
 
 
 def test_call_budget():
@@ -44,7 +45,10 @@ def test_call_budget():
 
 
 def test_same_call_twice_fails_but_different_args_do_not():
-    assert "repeated a with the same args" in score(SCENARIO, [call("a", n=1), call("a", n=1), call("b")]).problems
+    assert (
+        "repeated a with the same args"
+        in score(SCENARIO, [call("a", n=1), call("a", n=1), call("b")]).problems
+    )
     assert score(SCENARIO, [call("a", n=1), call("a", n=2), call("b")]).passed
 
 

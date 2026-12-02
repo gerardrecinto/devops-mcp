@@ -68,20 +68,26 @@ def score(scenario: dict[str, Any], trace: list[dict[str, Any]] | None) -> Resul
         for call in trace:
             key = _key(call)
             if key in seen:
-                result.problems.append(f"repeated {call.get('tool')} with the same args")
+                result.problems.append(
+                    f"repeated {call.get('tool')} with the same args"
+                )
                 break
             seen.add(key)
     return result
 
 
-def run(scenarios: list[dict[str, Any]], traces: dict[str, list[dict[str, Any]]]) -> list[Result]:
+def run(
+    scenarios: list[dict[str, Any]], traces: dict[str, list[dict[str, Any]]]
+) -> list[Result]:
     return [score(s, traces.get(s["id"])) for s in scenarios]
 
 
 def report(results: list[Result]) -> str:
     lines = []
     for r in results:
-        lines.append(f"{'PASS' if r.passed else 'FAIL'}  {r.scenario}  ({r.calls} calls)")
+        lines.append(
+            f"{'PASS' if r.passed else 'FAIL'}  {r.scenario}  ({r.calls} calls)"
+        )
         lines.extend(f"      {p}" for p in r.problems)
     passed = sum(r.passed for r in results)
     lines.append(f"{passed}/{len(results)} scenarios passed")
@@ -91,7 +97,10 @@ def report(results: list[Result]) -> str:
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if len(args) != 2:
-        print("usage: python -m devops_mcp.evals SCENARIOS.json TRACES.json", file=sys.stderr)
+        print(
+            "usage: python -m devops_mcp.evals SCENARIOS.json TRACES.json",
+            file=sys.stderr,
+        )
         return 2
     try:
         with open(args[0]) as f:
