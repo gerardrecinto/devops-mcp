@@ -7,6 +7,7 @@ All notable changes are listed here, newest first. The format follows
 ## [Unreleased]
 
 ### Added
+- `devops_mcp.evals`: scores a saved agent run (ordered must-call tools, banned tools, call budget, repeated calls) against a scenario, offline. Examples in `examples/eval_*.json`.
 - GitLab CI tools: `gl_get_pipeline` and `gl_list_failed_pipelines`, read-only, gitlab.com or self-hosted through `GITLAB_URL`.
 
 ## [1.4.0] - 2026-11-06
