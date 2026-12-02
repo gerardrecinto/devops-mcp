@@ -215,12 +215,60 @@ def _cli_flag() -> bool:
         print(f"Sample data (DEVOPS_MCP_DEMO): {'on' if h['demo_mode'] else 'off'}")
         print(f"Next: {h['next_step']}")
         return True
+    if "--print-config" in args:
+        from devops_mcp.clients import CLIENT_NAMES, render
+
+        i = args.index("--print-config")
+        name = args[i + 1] if i + 1 < len(args) else ""
+        if name not in CLIENT_NAMES:
+            print(f"Pick a client: {', '.join(CLIENT_NAMES)}", file=sys.stderr)
+            print("Example: devops-mcp --print-config cursor", file=sys.stderr)
+            sys.exit(2)
+        print(render(name), end="")
+        return True
     return False
 
 
+def _transport_args(args: list[str]) -> tuple[str, dict[str, object]]:
+    """Read --transport, --host and --port. Defaults to stdio, which every client can start."""
+    import sys
+
+    def value(flag: str, default: str) -> str:
+        if flag not in args:
+            return default
+        i = args.index(flag)
+        if i + 1 >= len(args):
+            print(f"{flag} needs a value.", file=sys.stderr)
+            sys.exit(2)
+        return args[i + 1]
+
+    transport = value("--transport", "stdio")
+    if transport not in ("stdio", "sse", "streamable-http"):
+        print("--transport must be stdio, streamable-http or sse.", file=sys.stderr)
+        sys.exit(2)
+    if transport == "stdio":
+        return transport, {}
+    host = value("--host", "127.0.0.1")
+    try:
+        port = int(value("--port", "8000"))
+    except ValueError:
+        print("--port must be a number.", file=sys.stderr)
+        sys.exit(2)
+    if host not in ("127.0.0.1", "localhost", "::1"):
+        logger.warning(
+            "Listening on %s with no authentication. Anyone who can reach this port can "
+            "call every tool. Put it behind a reverse proxy that checks credentials.",
+            host,
+        )
+    return transport, {"host": host, "port": port}
+
+
 def main() -> None:
+    import sys
+
     if _cli_flag():
         return
+    transport, transport_kwargs = _transport_args(sys.argv[1:])
     _init_audit()
     order.init()
 
@@ -293,7 +341,7 @@ def main() -> None:
         demo_enabled(),
         writes_enabled(),
     )
-    mcp.run()
+    mcp.run(transport, **transport_kwargs)
 
 
 if __name__ == "__main__":

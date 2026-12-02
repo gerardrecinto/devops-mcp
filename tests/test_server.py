@@ -15,7 +15,7 @@ def test_main_registers_all_tool_modules(tmp_path, monkeypatch):
     from devops_mcp import server
 
     monkeypatch.setattr(server.Path, "home", lambda: tmp_path)
-    monkeypatch.setattr(server.mcp, "run", lambda: None)
+    monkeypatch.setattr(server.mcp, "run", lambda *a, **k: None)
 
     server.main()
 
@@ -74,7 +74,7 @@ def test_main_registers_incident_timeline(tmp_path, monkeypatch):
     from devops_mcp import server
 
     monkeypatch.setattr(server.Path, "home", lambda: tmp_path)
-    monkeypatch.setattr(server.mcp, "run", lambda: None)
+    monkeypatch.setattr(server.mcp, "run", lambda *a, **k: None)
     server.main()
     import asyncio
 
@@ -99,7 +99,7 @@ def test_registered_tools_are_guarded(tmp_path, monkeypatch):
     from devops_mcp import server
 
     monkeypatch.setattr(server.Path, "home", lambda: tmp_path)
-    monkeypatch.setattr(server.mcp, "run", lambda: None)
+    monkeypatch.setattr(server.mcp, "run", lambda *a, **k: None)
     seen = {}
     real = server._ToolTap.__init__
 
@@ -117,7 +117,7 @@ def test_health_tool_reports_modules(tmp_path, monkeypatch):
     from devops_mcp import server
 
     monkeypatch.setattr(server.Path, "home", lambda: tmp_path)
-    monkeypatch.setattr(server.mcp, "run", lambda: None)
+    monkeypatch.setattr(server.mcp, "run", lambda *a, **k: None)
     monkeypatch.setenv("JENKINS_URL", "https://j.example.com")
     monkeypatch.delenv("SLACK_BOT_TOKEN", raising=False)
     server.main()
