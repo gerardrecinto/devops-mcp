@@ -12,6 +12,7 @@ All notable changes are listed here, newest first. The format follows
 ### Added
 - `--transport streamable-http|sse` with `--host` and `--port`, so clients and agent frameworks that connect over the network can use the server. Defaults to stdio on 127.0.0.1.
 - `--print-config <client>` prints the setup for Claude Code, Claude Desktop, Cursor, Windsurf, VS Code, Gemini CLI, Codex CLI, Zed or plain HTTP.
+- `devops_mcp.evals`: scores a saved agent run (ordered must-call tools, banned tools, call budget, repeated calls) against a scenario, offline. Examples in `examples/eval_*.json`.
 - GitLab CI tools: `gl_get_pipeline` and `gl_list_failed_pipelines`, read-only, gitlab.com or self-hosted through `GITLAB_URL`.
 
 ## [1.4.0] - 2026-11-06

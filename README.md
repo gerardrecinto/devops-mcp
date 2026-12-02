@@ -75,10 +75,11 @@ Other clients: set `DEVOPS_MCP_DEMO=1` in the `env` block of the config that `--
 
 ## Tracing and SLO helpers (optional)
 
-Two small add-ons that the server does not turn on by itself.
+Three small add-ons that the server does not turn on by itself.
 
 - `devops_mcp.tracing`: OpenTelemetry spans around a tool call. Install with `pip install "mcp-devops[otel]"`, call `configure_tracing()`, then wrap a function with `@traced("tool_name")`. Spans record the tool name and argument names, never argument values. A sample collector config is in `docs/observability/otel-collector.yaml`.
 - `devops_mcp.slo`: multi-window burn-rate alerts (the 14.4x, 6x, 3x and 1x pattern from the Google SRE Workbook). Try it: `python -m devops_mcp.slo --slo 0.999 --window 1h=200/10000 --window 5m=20/1000`.
+- `devops_mcp.evals`: score a saved agent run against what a good run must do. Each scenario lists the tools that must be called in order, the tools that must never be called, a call budget, and whether a repeated identical call fails. No model call, no network, so it runs in CI. Try it: `python -m devops_mcp.evals examples/eval_scenarios.json examples/eval_traces.json`. The shipped example prints one PASS and one FAIL on purpose (the failing run repeats a log fetch) and exits 1.
 
 ## Tools
 
