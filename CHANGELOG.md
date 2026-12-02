@@ -6,7 +6,12 @@ All notable changes are listed here, newest first. The format follows
 
 ## [Unreleased]
 
+### Changed
+- README, site and package description now say the server works with any MCP client, not only Claude.
+
 ### Added
+- `--transport streamable-http|sse` with `--host` and `--port`, so clients and agent frameworks that connect over the network can use the server. Defaults to stdio on 127.0.0.1.
+- `--print-config <client>` prints the setup for Claude Code, Claude Desktop, Cursor, Windsurf, VS Code, Gemini CLI, Codex CLI, Zed or plain HTTP.
 - GitLab CI tools: `gl_get_pipeline` and `gl_list_failed_pipelines`, read-only, gitlab.com or self-hosted through `GITLAB_URL`.
 
 ## [1.4.0] - 2026-11-06

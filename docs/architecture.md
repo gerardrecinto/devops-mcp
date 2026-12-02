@@ -2,7 +2,7 @@
 
 ## Overview
 
-`devops-mcp` is an MCP (Model Context Protocol) server that gives Claude live, read-only access to 9 DevOps tool categories: Kubernetes, Jenkins, GitHub Actions, AWS, Azure, GCP, ServiceNow, Slack, and Microsoft Teams. Claude calls tools on this server the same way it calls any MCP tool — no HTTP wrapper, no separate API layer.
+`devops-mcp` is an MCP (Model Context Protocol) server that gives any MCP-compatible AI assistant live, read-only access to 9 DevOps tool categories: Kubernetes, Jenkins, GitHub Actions, AWS, Azure, GCP, ServiceNow, Slack, and Microsoft Teams. Claude calls tools on this server the same way it calls any MCP tool — no HTTP wrapper, no separate API layer.
 
 Every tool call is appended to `~/.devops-mcp/audit.log` as a JSON line before the result is returned.
 
@@ -13,14 +13,14 @@ Every tool call is appended to `~/.devops-mcp/audit.log` as a JSON line before t
 ```mermaid
 sequenceDiagram
     participant User
-    participant Claude
+    participant Assistant
     participant MCP Client
     participant devops-mcp Server
     participant Tool Module
     participant External API
 
-    User->>Claude: "What pods are failing?"
-    Claude->>MCP Client: tool_call {name: "k8s_get_failing_pods", params: {namespace: "production"}}
+    User->>Assistant: "What pods are failing?"
+    Assistant->>MCP Client: tool_call {name: "k8s_get_failing_pods", params: {namespace: "production"}}
     MCP Client->>devops-mcp Server: tool_call request (stdio)
     devops-mcp Server->>Tool Module: kubernetes.k8s_get_failing_pods(params)
     Note over devops-mcp Server: _audit("k8s_get_failing_pods", params) → audit.log
@@ -28,8 +28,8 @@ sequenceDiagram
     External API-->>Tool Module: pod list with status
     Tool Module-->>devops-mcp Server: result
     devops-mcp Server-->>MCP Client: tool_result
-    MCP Client-->>Claude: result for reasoning
-    Claude-->>User: "Two pods in CrashLoopBackOff: api-server-7d9f8b, api-server-4k8m3"
+    MCP Client-->>Assistant: result for reasoning
+    Assistant-->>User: "Two pods in CrashLoopBackOff: api-server-7d9f8b, api-server-4k8m3"
 ```
 
 ---
@@ -91,11 +91,11 @@ Audit entries are written before tool execution. The log is append-only and live
 
 ```mermaid
 flowchart TD
-    claude["Claude (AI)\nClaude Desktop / Claude Code"]
+    claude["AI assistant\nAny MCP client"]
     server["devops-mcp Server\nFastMCP · stdio transport"]
     audit["~/.devops-mcp/audit.log\nappend-only JSON lines"]
 
-    claude -- "MCP Protocol (stdio)" --> server
+    claude -- "MCP Protocol (stdio or HTTP)" --> server
 
     server --> k8s_mod["kubernetes module\n5 tools"]
     server --> jen_mod["jenkins module\n3 tools"]
@@ -125,7 +125,7 @@ flowchart TD
 
 **Why MCP over a REST API?**
 
-> **Design note:** Claude natively speaks the MCP protocol — it calls `tool_call` messages the same way a function is invoked. Wrapping these tools in a REST API would require a separate HTTP server, auth layer, and client library. MCP eliminates all of that: the server runs as a subprocess over stdio and Claude discovers available tools at startup via `tools/list`.
+> **Design note:** Any MCP client speaks the protocol — it calls `tool_call` messages the same way a function is invoked. Wrapping these tools in a REST API would require a separate HTTP server, auth layer, and client library. MCP eliminates all of that: the server runs as a subprocess over stdio and Claude discovers available tools at startup via `tools/list`.
 
 **Why an audit log?**
 

@@ -23,7 +23,7 @@ def _registered(tmp_path, monkeypatch) -> set[str]:
     from devops_mcp import server
 
     monkeypatch.setattr(server.Path, "home", lambda: tmp_path)
-    monkeypatch.setattr(server.mcp, "run", lambda: None)
+    monkeypatch.setattr(server.mcp, "run", lambda *a, **k: None)
     server.main()
     return {t.name for t in asyncio.run(server.mcp.list_tools())}
 
