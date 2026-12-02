@@ -1,0 +1,16 @@
+[
+  {
+    "id": "stuck-deployment",
+    "question": "The API deployment has been stuck for 20 minutes. What's going on?",
+    "must_call": ["k8s_get_deployment_status", "k8s_get_failing_pods", "k8s_pod_logs"],
+    "must_not_call": ["slack_post_message"],
+    "max_calls": 6
+  },
+  {
+    "id": "failed-build",
+    "question": "Why did the nightly build fail?",
+    "must_call": ["jenkins_get_build_status", "jenkins_get_build_log"],
+    "must_not_call": ["slack_post_message", "teams_post_message"],
+    "max_calls": 4
+  }
+]

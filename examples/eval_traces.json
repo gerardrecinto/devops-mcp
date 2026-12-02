@@ -1,0 +1,12 @@
+{
+  "stuck-deployment": [
+    {"tool": "k8s_get_deployment_status", "args": {"name": "api-server", "namespace": "production"}},
+    {"tool": "k8s_get_failing_pods", "args": {"namespace": "production"}},
+    {"tool": "k8s_pod_logs", "args": {"pod": "api-server-7d9f8b-xk2p9", "tail_lines": 30}}
+  ],
+  "failed-build": [
+    {"tool": "jenkins_get_build_status", "args": {"job": "nightly"}},
+    {"tool": "jenkins_get_build_log", "args": {"job": "nightly"}},
+    {"tool": "jenkins_get_build_log", "args": {"job": "nightly"}}
+  ]
+}
