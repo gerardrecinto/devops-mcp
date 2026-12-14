@@ -27,7 +27,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp site/index.html site/og.png _site/
+          cp site/index.html site/og.png site/anime.umd.min.js site/anime.LICENSE.md site/wow.js site/wow.css _site/
           python3 - src/devops_mcp/tools src/devops_mcp/server.py _site/tools.json <<'PY'
           import ast, glob, json, os, sys
           src, server, out = sys.argv[1], sys.argv[2], sys.argv[3]
