@@ -24,6 +24,8 @@ devops-mcp --print-config cursor
 devops-mcp --check
 ```
 
+If pipx fails to build `cryptography`, install Python 3.12 and retry with `pipx install --python python3.12 "git+https://github.com/gerardrecinto/devops-mcp.git"`.
+
 `--print-config` prints the setup for your client and where to paste it. Pick one of `claude-code`, `claude-desktop`, `cursor`, `windsurf`, `vscode`, `gemini-cli`, `codex`, `zed` or `http`. `--check` prints which services have local configuration and what to do next. It does not make network requests or verify credentials. Then ask your assistant:
 
 > Which pods are failing in my cluster?
