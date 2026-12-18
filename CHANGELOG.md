@@ -7,6 +7,9 @@ All notable changes are listed here, newest first. The format follows
 ## [Unreleased]
 
 ### Changed
+- Every tool now has a full description (when to use it, each argument, what it returns) and a read-only or write annotation. The text no longer says "demo mode", which a registry scan had picked up as the description.
+- Fixed the site hero heading: the gradient text clashed with the word animation, so the first words were invisible and stacked.
+- CI cancels an older run of the same branch when a new push arrives, so a stuck macOS runner queue does not pile up.
 - README, site and package description now say the server works with any MCP client, not only Claude.
 
 ### Added

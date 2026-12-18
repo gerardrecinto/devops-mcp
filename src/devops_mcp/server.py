@@ -13,9 +13,11 @@ from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
+from mcp.types import ToolAnnotations
 
 from devops_mcp import order
 from devops_mcp.demo import demo_enabled, error_response, writes_enabled
+from devops_mcp.descriptions import DESCRIPTIONS, WRITE_TOOLS
 
 try:
     # mcp SDK 2.x renamed FastMCP -> MCPServer and moved the module.
@@ -153,12 +155,21 @@ class _ToolTap:
     def tool(
         self, *args: Any, **kwargs: Any
     ) -> Callable[[Callable[..., str]], Callable[..., str]]:
-        register = self._mcp.tool(*args, **kwargs)
-
         def decorator(fn: Callable[..., str]) -> Callable[..., str]:
             guarded = _guard(order.ordered(fn))
             self._tools[fn.__name__] = guarded
-            return register(guarded)
+            opts = dict(kwargs)
+            text = DESCRIPTIONS.get(fn.__name__)
+            if text:
+                opts.setdefault("description", text)
+            write = fn.__name__ in WRITE_TOOLS
+            hints = ToolAnnotations(
+                readOnlyHint=not write,
+                destructiveHint=False,
+                idempotentHint=not write,
+                openWorldHint=True,
+            )
+            return self._mcp.tool(*args, annotations=hints, **opts)(guarded)
 
         return decorator
 
@@ -186,9 +197,16 @@ def _health() -> dict[str, Any]:
 
 
 def _register_health(mcp: Any) -> None:
-    @mcp.tool()
+    @mcp.tool(
+        description=DESCRIPTIONS["devops_mcp_health"],
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+    )
     def devops_mcp_health() -> str:
-        """Which integrations are configured, whether sample data and writes are on, and what to do next."""
         _audit("devops_mcp_health", {})
         return json.dumps(_health(), indent=2)
 
@@ -311,7 +329,7 @@ def main() -> None:
             logger.warning("tool module %s failed to load: %s", name, exc)
 
     try:
-        incident.register(mcp, _audit, tools)
+        incident.register(_ToolTap(mcp, tools), _audit, tools)
         registered.append("incident")
     except Exception as exc:  # noqa: BLE001
         logger.warning("tool module incident failed to load: %s", exc)

@@ -244,3 +244,26 @@ def test_check_distinguishes_configuration_from_connectivity(monkeypatch, capsys
     assert "jenkins" in output
     assert "API connectivity and credentials have not been tested." in output
     assert "Connected:" not in output
+
+
+def test_every_tool_has_a_full_description_and_annotations(tmp_path, monkeypatch):
+    """Registries grade tools on their descriptions, so each one explains use, args and
+    returns, never says "demo mode", and declares read-only or write."""
+    import asyncio
+
+    from devops_mcp import server
+    from devops_mcp.descriptions import WRITE_TOOLS
+
+    monkeypatch.setattr(server.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(server.mcp, "run", lambda *a, **k: None)
+    server.main()
+
+    tools = asyncio.run(server.mcp.list_tools())
+    assert len(tools) == 35
+    for t in tools:
+        d = t.description or ""
+        assert "demo mode" not in d.lower(), t.name
+        assert "Use when:" in d and "Returns:" in d, t.name
+        assert t.annotations is not None, t.name
+        hints = t.annotations.model_dump(by_alias=True)
+        assert hints["readOnlyHint"] is (t.name not in WRITE_TOOLS), t.name
