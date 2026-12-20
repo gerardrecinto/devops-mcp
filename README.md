@@ -24,6 +24,8 @@ devops-mcp --print-config cursor
 devops-mcp --check
 ```
 
+No pipx? [uv](https://docs.astral.sh/uv/) works the same: `uv tool install "git+https://github.com/gerardrecinto/devops-mcp.git"`. It installed and passed `--check` in about 4 seconds on Python 3.14.
+
 If pipx fails to build `cryptography`, install Python 3.12 and retry with `pipx install --python python3.12 "git+https://github.com/gerardrecinto/devops-mcp.git"`.
 
 `--print-config` prints the setup for your client and where to paste it. Pick one of `claude-code`, `claude-desktop`, `cursor`, `windsurf`, `vscode`, `gemini-cli`, `codex`, `zed` or `http`. `--check` prints which services have local configuration and what to do next. It does not make network requests or verify credentials. To test them from this machine, run `devops-mcp --check --live`: it makes one read-only call per configured service (GitHub, GitLab, Jenkins, ServiceNow, Slack, AWS and Kubernetes), says whether each answered, names the setting to fix when one does not, and exits 1 if any failed. It never posts to Slack or Teams and never prints a secret. Azure, GCP and Teams are not probed yet. Behind a proxy it honors `HTTPS_PROXY`, and `REQUESTS_CA_BUNDLE` for a corporate CA. Then ask your assistant:
