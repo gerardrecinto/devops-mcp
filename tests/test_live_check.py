@@ -112,3 +112,36 @@ def test_plain_check_still_says_nothing_was_tested(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["devops-mcp", "--check"])
     server._cli_flag()
     assert "Add --live to test them" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "code,hint",
+    [("ExpiredToken", "aws sso login"), ("InvalidClientTokenId", "AWS_ACCESS_KEY_ID")],
+)
+def test_aws_failure_names_the_error_code_and_a_specific_fix(monkeypatch, code, hint):
+    from botocore.exceptions import ClientError
+
+    class Sts:
+        def get_caller_identity(self):
+            raise ClientError(
+                {"Error": {"Code": code, "Message": "secret-ish text"}},
+                "GetCallerIdentity",
+            )
+
+    import boto3
+
+    monkeypatch.setattr(boto3, "client", lambda *a, **k: Sts())
+    r = live_check._aws()
+    assert r.status == "fail" and r.detail == code and hint in r.fix
+    assert "secret-ish" not in r.detail
+
+
+def test_aws_failure_without_a_code_falls_back_to_the_exception_name(monkeypatch):
+    import boto3
+
+    def boom(*a, **k):
+        raise RuntimeError("x")
+
+    monkeypatch.setattr(boto3, "client", boom)
+    r = live_check._aws()
+    assert r.detail == "RuntimeError" and "AWS_PROFILE" in r.fix
