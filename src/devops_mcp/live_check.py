@@ -161,6 +161,15 @@ def _slack() -> Result:
     return res
 
 
+_AWS_FIX = {
+    "ExpiredToken": "The session expired. Run aws sso login, or refresh the keys, then retry.",
+    "ExpiredTokenException": "The session expired. Run aws sso login, or refresh the keys, then retry.",
+    "InvalidClientTokenId": "AWS does not recognise the access key. Check AWS_ACCESS_KEY_ID and that the key was not deleted.",
+    "SignatureDoesNotMatch": "The secret key does not match the access key. Check AWS_SECRET_ACCESS_KEY for a typo or trailing space.",
+    "AccessDenied": "The credentials work but may not call STS. Check the role or user policy.",
+}
+
+
 def _aws() -> Result:
     try:
         import boto3
@@ -175,12 +184,11 @@ def _aws() -> Result:
         ).get_caller_identity()
         return Result("aws", "ok", f"caller {ident['Arn']}")
     except Exception as exc:  # noqa: BLE001
-        return Result(
-            "aws",
-            "fail",
-            f"{type(exc).__name__}",
-            "Check AWS_PROFILE or the access key variables, that the session has not expired, and outbound access to sts.amazonaws.com.",
+        code = (getattr(exc, "response", None) or {}).get("Error", {}).get("Code")
+        fix = _AWS_FIX.get(code) or (
+            "Check AWS_PROFILE or the access key variables, that the session has not expired, and outbound access to sts.amazonaws.com."
         )
+        return Result("aws", "fail", code or type(exc).__name__, fix)
 
 
 def _kubernetes() -> Result:
