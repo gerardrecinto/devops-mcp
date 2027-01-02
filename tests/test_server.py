@@ -259,7 +259,7 @@ def test_every_tool_has_a_full_description_and_annotations(tmp_path, monkeypatch
     server.main()
 
     tools = asyncio.run(server.mcp.list_tools())
-    assert len(tools) == 35
+    assert len(tools) == 36
     for t in tools:
         d = t.description or ""
         assert "demo mode" not in d.lower(), t.name

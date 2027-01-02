@@ -97,7 +97,7 @@ flowchart TD
 
     claude -- "MCP Protocol (stdio or HTTP)" --> server
 
-    server --> k8s_mod["kubernetes module\n5 tools"]
+    server --> k8s_mod["kubernetes module\n6 tools"]
     server --> jen_mod["jenkins module\n3 tools"]
     server --> gha_mod["github_actions module\n2 tools"]
     server --> aws_mod["aws module\n4 tools"]

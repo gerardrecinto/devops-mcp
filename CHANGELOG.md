@@ -13,6 +13,7 @@ All notable changes are listed here, newest first. The format follows
 - README, site and package description now say the server works with any MCP client, not only Claude.
 
 ### Added
+- `k8s_get_velero_backup_status`: read-only Velero report with the last successful backup and its age per schedule or namespace set, failed and partially failed backups, and a next step when Velero is missing or access is denied.
 - `--transport streamable-http|sse` with `--host` and `--port`, so clients and agent frameworks that connect over the network can use the server. Defaults to stdio on 127.0.0.1.
 - `--print-config <client>` prints the setup for Claude Code, Claude Desktop, Cursor, Windsurf, VS Code, Gemini CLI, Codex CLI, Zed or plain HTTP.
 - `devops_mcp.evals`: scores a saved agent run (ordered must-call tools, banned tools, call budget, repeated calls) against a scenario, offline. Examples in `examples/eval_*.json`.

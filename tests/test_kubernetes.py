@@ -1,6 +1,7 @@
 import importlib
 import sys
 import types
+from datetime import UTC, datetime, timedelta
 
 from tests.helpers import load
 
@@ -113,7 +114,9 @@ def _make_deployment(name, namespace, desired, ready, available, unavailable, im
     )
 
 
-def _register_configured(monkeypatch, audit, core_api=None, apps_api=None):
+def _register_configured(
+    monkeypatch, audit, core_api=None, apps_api=None, custom_api=None
+):
     """Register the kubernetes tool module with a stubbed client and a
     reachable kubeconfig, exercising the real (non-demo) code path."""
     monkeypatch.setenv("KUBECONFIG", "/tmp/fake-kubeconfig")
@@ -126,6 +129,7 @@ def _register_configured(monkeypatch, audit, core_api=None, apps_api=None):
     client_mod = types.SimpleNamespace(
         CoreV1Api=lambda: core_api,
         AppsV1Api=lambda: apps_api,
+        CustomObjectsApi=lambda: custom_api,
     )
     fake_kubernetes = types.ModuleType("kubernetes")
     fake_kubernetes.client = client_mod
@@ -316,3 +320,118 @@ def test_pod_problem_flags_pending():
     from devops_mcp.tools.kubernetes import _pod_problem
 
     assert _pod_problem(_pod("Pending", []))["status"] == "Pending"
+
+
+class _FakeApiError(Exception):
+    def __init__(self, status):
+        super().__init__(f"HTTP {status}")
+        self.status = status
+
+
+class _FakeVeleroApi:
+    """Only has the list call, so any write from the tool would fail the test."""
+
+    def __init__(self, backups=(), schedules=(), status=None):
+        self._items = {"backups": list(backups), "schedules": list(schedules)}
+        self._status = status
+
+    def list_namespaced_custom_object(self, group, version, namespace, plural):
+        if self._status:
+            raise _FakeApiError(self._status)
+        return {"items": self._items[plural]}
+
+
+def _schedule(name="daily"):
+    return {
+        "metadata": {"name": name},
+        "spec": {"schedule": "0 2 * * *", "template": {"includedNamespaces": ["shop"]}},
+        "status": {"phase": "Enabled"},
+    }
+
+
+def _backup(name, phase, hours_ago, schedule="daily", **status):
+    done = datetime.now(UTC) - timedelta(hours=hours_ago)
+    return {
+        "metadata": {
+            "name": name,
+            "labels": {"velero.io/schedule-name": schedule} if schedule else {},
+        },
+        "spec": {"includedNamespaces": ["shop"]},
+        "status": {
+            "phase": phase,
+            "completionTimestamp": done.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            **status,
+        },
+    }
+
+
+def _velero(monkeypatch, audit, **api):
+    mcp = _register_configured(monkeypatch, audit, custom_api=_FakeVeleroApi(**api))
+    return load(mcp.tools["k8s_get_velero_backup_status"]())
+
+
+def test_velero_healthy(monkeypatch, no_audit):
+    result = _velero(
+        monkeypatch,
+        no_audit,
+        schedules=[_schedule()],
+        backups=[
+            _backup("daily-old", "Failed", 50),
+            _backup("daily-new", "Completed", 2),
+            _backup("daily-running", "InProgress", 0),
+        ],
+    )
+    assert result["status"] == "healthy"
+    [group] = result["groups"]
+    assert group["last_successful"]["name"] == "daily-new"
+    assert 1.9 < group["last_successful"]["age_hours"] < 2.1
+    assert group["failed_count"] == 1
+
+
+def test_velero_stale(monkeypatch, no_audit):
+    result = _velero(
+        monkeypatch,
+        no_audit,
+        schedules=[_schedule(), _schedule("never-ran")],
+        backups=[
+            _backup("daily-old", "Completed", 72),
+            _backup("by-hand", "Completed", 1, schedule=None),
+        ],
+    )
+    assert result["status"] == "attention"
+    health = {g["schedule"]: g["health"] for g in result["groups"]}
+    assert health == {
+        "daily": "stale",
+        "never-ran": "no_successful_backup",
+        None: "healthy",
+    }
+
+
+def test_velero_failed(monkeypatch, no_audit):
+    result = _velero(
+        monkeypatch,
+        no_audit,
+        schedules=[_schedule()],
+        backups=[
+            _backup("daily-ok", "Completed", 25),
+            _backup("daily-partial", "PartiallyFailed", 1, errors=2),
+        ],
+    )
+    [group] = result["groups"]
+    assert group["health"] == "failed"
+    assert group["last_successful"]["name"] == "daily-ok"
+    assert group["recent_failed"][0]["phase"] == "PartiallyFailed"
+    assert group["recent_failed"][0]["errors"] == 2
+    assert result["next_step"]
+
+
+def test_velero_not_installed(monkeypatch, no_audit):
+    result = _velero(monkeypatch, no_audit, status=404)
+    assert result["error"] == "velero_not_installed"
+    assert "velero" in result["hint"]
+
+
+def test_velero_forbidden(monkeypatch, no_audit):
+    result = _velero(monkeypatch, no_audit, status=403)
+    assert result["error"] == "access_denied"
+    assert "can-i list backups.velero.io" in result["hint"]
