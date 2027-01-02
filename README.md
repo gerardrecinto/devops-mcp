@@ -87,12 +87,12 @@ Three small add-ons that the server does not turn on by itself.
 
 ## Tools
 
-35 tools. The full list with arguments is in the [tool browser](https://gerardrecinto.github.io/devops-mcp/#tools), and the tables are below.
+36 tools. The full list with arguments is in the [tool browser](https://gerardrecinto.github.io/devops-mcp/#tools), and the tables are below.
 
 | Service | Tools |
 |---|---|
 | Incident timeline | 1 |
-| Kubernetes | 5 |
+| Kubernetes | 6 |
 | Jenkins | 3 |
 | GitHub Actions | 2 |
 | GitLab CI | 2 |
@@ -150,6 +150,9 @@ Suspects are matched by time proximity (a change within 2 hours before the first
 | `k8s_describe_pod` | Full state: conditions, restart counts, events |
 | `k8s_get_events` | What Warnings has the cluster emitted? |
 | `k8s_get_deployment_status` | Is this rollout progressing or stuck? |
+| `k8s_get_velero_backup_status` | When did each Velero backup last succeed, and which ones failed? |
+
+The Velero tool needs `get` and `list` on `backups` and `schedules` (`velero.io`) in the Velero namespace.
 
 #### Jenkins
 | Tool | What it answers |

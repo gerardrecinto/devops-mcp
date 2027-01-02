@@ -64,6 +64,15 @@ DESCRIPTIONS: dict[str, str] = {
         '  deployment_name: exact deployment name.\n  namespace: default "default".',
         "JSON with replica counts and conditions.",
     ),
+    "k8s_get_velero_backup_status": _d(
+        "Report Velero backup health from the Backup and Schedule resources: last successful backup "
+        "and its age per schedule (or namespace set for one-off backups), plus failed and partially failed backups.",
+        "someone asks whether the cluster is backed up, or before a risky change or restore. Never creates, "
+        "deletes or restores anything, and does not prove a backup can be restored.",
+        '  velero_namespace: namespace Velero is installed in, default "velero".\n'
+        "  max_age_hours: a last success older than this is stale, default 26. Raise it for weekly schedules.",
+        "JSON with status (healthy, attention or no_backups) and one entry per group.",
+    ),
     "jenkins_get_build_status": _d(
         "Get the result, duration and timestamp of one Jenkins build.",
         "a pipeline is red or slow and you need the outcome of a specific build.",
